@@ -1,0 +1,23 @@
+# Changelog
+
+## 1.0.0
+
+Initial implementation of the approved model-state v1 specification.
+
+- Added immutable typed state/action graphs, aliases, validated SQL/JSON values,
+  reachability diagnostics and Mermaid export.
+- Added typed commands, isolated guards and handlers, authorization, version
+  checks and CAS persistence.
+- Added SQLite, PostgreSQL and MySQL transaction adapters with savepoint
+  isolation, current receipt reads and commit outcome tracking.
+- Added scoped audit history, idempotent receipts, atomic outbox storage and a
+  bounded at-least-once publisher.
+- Added application-owned transaction execution, shared row versions for
+  multiple fields, cancellation propagation and closed-scope rejection.
+- Added native Laravel Go v0.2.0 registration, models, rules, queries, migrations,
+  event dispatch and diagnostic commands in a separate module.
+- Added English/Arabic guides, runnable examples, real database acceptance
+  contracts and a verification-gated release workflow.
+
+Framework compatibility is pinned; future Laravel upgrades are reviewed and
+tested independently of the core API.

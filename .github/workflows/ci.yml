@@ -1,0 +1,152 @@
+name: CI and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-states-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core Go ${{ matrix.go }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.23.x', '1.26.x', '1.27.x']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Format, test, race detector, and vet
+        run: |
+          test -z "$(gofmt -l $(git ls-files '*.go'))"
+          go test -count=1 ./...
+          go test -race -count=1 ./...
+          go vet ./...
+          go run ./examples/orders
+          go run ./examples/withdrawals
+      - name: Fuzz parser
+        if: matrix.go == '1.27.x'
+        run: go test -run='^$' -fuzz=FuzzParseState -fuzztime=5s .
+
+  databases:
+    name: SQLite PostgreSQL MySQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: states
+          POSTGRES_PASSWORD: states_test_only
+          POSTGRES_DB: states
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U states -d states"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root_test_only
+          MYSQL_DATABASE: states
+          MYSQL_USER: states
+          MYSQL_PASSWORD: states_test_only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -proot_test_only"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      MODEL_STATES_REQUIRE_DATABASES: '1'
+      MODEL_STATES_POSTGRES_DSN: postgres://states:states_test_only@127.0.0.1:5432/states?sslmode=disable
+      MODEL_STATES_MYSQL_DSN: states:states_test_only@tcp(127.0.0.1:3306)/states?parseTime=true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: integration/go.sum
+      - name: Real database acceptance contracts
+        working-directory: integration
+        run: |
+          go mod verify
+          go test -race -count=1 -timeout=8m -v ./...
+          go vet ./...
+          go run ./examples/outbox
+
+  laravel:
+    name: Laravel Go v0.2.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: laravel/go.sum
+      - name: Native framework and example
+        working-directory: laravel
+        run: |
+          go mod verify
+          go test -race -count=1 -timeout=8m ./...
+          go vet ./...
+          go run ./examples/orders
+
+  vulnerabilities:
+    name: Vulnerability analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: |
+            laravel/go.sum
+            integration/go.sum
+      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+      - run: govulncheck ./...
+      - run: govulncheck ./...
+        working-directory: integration
+      - run: govulncheck ./...
+        working-directory: laravel
+
+  release:
+    name: Publish verified version
+    needs: [core, databases, laravel, vulnerabilities]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Tag the two Go modules and create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="$(cat VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          root_tag="v$version"
+          native_tag="laravel/v$version"
+          if git show-ref --verify --quiet "refs/tags/$root_tag"; then
+            echo "Version $root_tag is already released; no tag is moved."
+            exit 0
+          fi
+          git tag "$root_tag" "$GITHUB_SHA"
+          git tag "$native_tag" "$GITHUB_SHA"
+          git push --atomic origin "refs/tags/$root_tag" "refs/tags/$native_tag"
+          gh release create "$root_tag" --verify-tag --title "$root_tag" --notes-file docs/release-notes.md
