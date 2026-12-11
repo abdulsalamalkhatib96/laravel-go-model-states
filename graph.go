@@ -15,6 +15,22 @@ func (m *Machine[S, A]) TransitionsFrom(from S) []Edge[S, A] {
 	return append([]Edge[S, A](nil), m.outgoing[canonical]...)
 }
 
+// ActionsFrom returns graph-defined typed actions for a known state or alias.
+// A terminal state returns an empty slice. This does not evaluate authorization
+// or guards; callers must still use Check and Execute.
+func (m *Machine[S, A]) ActionsFrom(from S) ([]A, error) {
+	canonical, err := m.ParseState(string(from))
+	if err != nil {
+		return nil, err
+	}
+	edges := m.outgoing[canonical]
+	actions := make([]A, 0, len(edges))
+	for _, edge := range edges {
+		actions = append(actions, edge.Action)
+	}
+	return actions, nil
+}
+
 // Edge resolves one action from the current state in constant time.
 func (m *Machine[S, A]) Edge(from S, action A) (Edge[S, A], error) {
 	var zero Edge[S, A]
