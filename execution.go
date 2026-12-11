@@ -291,7 +291,7 @@ func executeIn[S ~string, A ~string, I any](ctx context.Context, r *Runtime[S, A
 	if err != nil {
 		return Result{}, err
 	}
-	if id == "" || len(id) > 128 {
+	if id == "" || len(id) > 128 || !utf8.ValidString(id) {
 		return Result{}, fmt.Errorf("%w: invalid generated transition ID", ErrInvalidRequest)
 	}
 	result := Result{TransitionID: id, Machine: r.Name(), DefinitionRevision: r.Revision(), SubjectType: r.binding.SubjectType, BindingID: r.binding.Identity(), Subject: req.Subject, StateField: r.binding.StateColumn, Action: string(command.action), From: record.State, To: string(edge.To), PreviousVersion: record.Version, NewVersion: record.Version + 1, OccurredAt: r.options.Clock().UTC(), Status: Committed}
