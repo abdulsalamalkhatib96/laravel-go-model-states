@@ -26,8 +26,7 @@ authorized idempotent retries, audit history, and durable outbox integration.
   export. Unknown stored states are never silently replaced with defaults.
 
 This is a model state-transition library. Long-running workflows, distributed
-sagas, hierarchical statecharts, MongoDB and an administration dashboard are
-outside the v1 scope.
+sagas, hierarchical statecharts and an administration dashboard are outside the v1 scope. An optional [MongoDB adapter preview](docs/mongodb.md) supports owned transactions, scoped history, receipts and outbox, but not nested savepoints.
 
 ## Install
 
