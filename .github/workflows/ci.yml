@@ -102,6 +102,49 @@ jobs:
           go vet ./...
           go run ./examples/orders
 
+  mongodb:
+    name: MongoDB replica set ${{ matrix.mongodb }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mongodb: ['7.0', '8.0']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: mongostore/go.sum
+      - name: Start disposable replica set
+        env:
+          MONGO_IMAGE: mongo:${{ matrix.mongodb }}
+        run: |
+          set -euo pipefail
+          docker run -d --name states-mongo -p 27017:27017 "$MONGO_IMAGE" mongod --replSet rs0 --bind_ip_all
+          for i in $(seq 1 60); do
+            if docker exec states-mongo mongosh --quiet --eval 'db.adminCommand({ping:1})' >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec states-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+          for i in $(seq 1 60); do
+            if docker exec states-mongo mongosh --quiet --eval 'if(!db.hello().isWritablePrimary) quit(1)' >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: MongoDB transactional contracts
+        working-directory: mongostore
+        env:
+          MODEL_STATES_MONGO_URI: mongodb://localhost:27017/?replicaSet=rs0
+          MODEL_STATES_REQUIRE_MONGO: '1'
+        run: |
+          go mod verify
+          go test -mod=readonly -race -count=1 -timeout=8m ./...
+          go vet -mod=readonly ./...
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - if: always()
+        run: docker rm -f states-mongo
+
   vulnerabilities:
     name: Vulnerability analysis
     runs-on: ubuntu-latest
@@ -123,7 +166,7 @@ jobs:
 
   release:
     name: Publish verified version
-    needs: [core, databases, laravel, vulnerabilities]
+    needs: [core, databases, laravel, mongodb, vulnerabilities]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
