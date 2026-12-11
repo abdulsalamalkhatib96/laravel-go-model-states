@@ -1,6 +1,6 @@
-# MongoDB adapter (development preview)
+# MongoDB adapter (v0.1.0-beta.1)
 
-The optional `mongostore/` module uses the official MongoDB Go driver v2.10.1 without importing it into the dependency-free root or native SQL adapter. Use a source checkout while the adapter remains untagged. CI exercises replica sets on MongoDB 7.0 and 8.0; a standalone mongod cannot provide the required transactions. Configure replica-set/sharded deployment, majority write concern, least privilege, TLS and application-owned client lifecycle.
+The optional `mongostore/` module uses the official MongoDB Go driver v2.10.1 without importing it into the dependency-free root or native SQL adapter. Install with `go get github.com/abdulsalamalkhatib96/laravel-go-model-states/mongostore@v0.1.0-beta.1`. It requires core v1.1.0. CI exercises replica sets on MongoDB 7.0 and 8.0; a standalone mongod cannot provide the required transactions. Configure replica-set/sharded deployment, majority write concern, least privilege, TLS and application-owned client lifecycle.
 
 ```go
 store, err := mongostore.New(database, mongostore.Config{ObjectID: true})

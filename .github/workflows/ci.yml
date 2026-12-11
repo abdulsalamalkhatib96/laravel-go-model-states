@@ -169,27 +169,61 @@ jobs:
     needs: [core, databases, laravel, mongodb, vulnerabilities]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     permissions:
       contents: write
+    concurrency:
+      group: model-states-release
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - name: Tag the two Go modules and create release
+      - name: Publish immutable module tags and releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
+          set -euo pipefail
           version="$(cat VERSION)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           root_tag="v$version"
           native_tag="laravel/v$version"
-          if git show-ref --verify --quiet "refs/tags/$root_tag"; then
-            echo "Version $root_tag is already released; no tag is moved."
+          root_existing="$(git ls-remote --tags origin "refs/tags/$root_tag" | cut -f1)"
+          if [ -n "$root_existing" ] && [ "$root_existing" != "$GITHUB_SHA" ]; then
+            echo "Version $root_tag already published at another commit; no tag is moved."
             exit 0
           fi
-          git tag "$root_tag" "$GITHUB_SHA"
-          git tag "$native_tag" "$GITHUB_SHA"
-          git push --atomic origin "refs/tags/$root_tag" "refs/tags/$native_tag"
-          gh release create "$root_tag" --verify-tag --title "$root_tag" --notes-file docs/release-notes.md
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          tags=("$root_tag" "$native_tag")
+          mongo_tag=""
+          if [ "$COMMIT_MESSAGE" = 'release: publish v1.1.0 and MongoDB beta' ]; then
+            test "$version" = "1.1.0"
+            mongo_tag="mongostore/v0.1.0-beta.1"
+            tags+=("$mongo_tag")
+          fi
+          refs=()
+          for tag in "${tags[@]}"; do
+            existing="$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)"
+            if [ -n "$existing" ]; then
+              test "$existing" = "$GITHUB_SHA"
+            else
+              git tag "$tag" "$GITHUB_SHA"
+              refs+=("refs/tags/$tag")
+            fi
+          done
+          if [ "${#refs[@]}" -gt 0 ]; then git push --atomic origin "${refs[@]}"; fi
+          if ! gh release view "$root_tag" >/dev/null 2>&1; then
+            gh release create "$root_tag" --verify-tag --title "$root_tag" --notes-file docs/release-notes.md
+          fi
+          if [ -n "$mongo_tag" ] && ! gh release view "$mongo_tag" >/dev/null 2>&1; then
+            gh release create "$mongo_tag" --verify-tag --prerelease --title "MongoDB adapter v0.1.0-beta.1" --notes-file docs/mongodb-release-notes.md
+          fi
+          for module in github.com/abdulsalamalkhatib96/laravel-go-model-states github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel; do
+            curl --fail --show-error --silent --retry 8 --retry-all-errors --retry-delay 3 --max-time 30 "https://proxy.golang.org/$module/@v/$root_tag.info"
+          done
+          if [ -n "$mongo_tag" ]; then
+            curl --fail --show-error --silent --retry 8 --retry-all-errors --retry-delay 3 --max-time 30 "https://proxy.golang.org/github.com/abdulsalamalkhatib96/laravel-go-model-states/mongostore/@v/v0.1.0-beta.1.info"
+          fi

@@ -1,28 +1,20 @@
-# Laravel Go Model States 1.0.0
+# Laravel Go Model States v1.1.0
 
-Typed model transitions with atomic persistence, version/CAS protection,
-authorization, guards, typed handlers, history, idempotency and outbox events.
+Additive typed ActionsFrom API and transition ID validation/rollback hardening. Security dependencies and CI toolchain updated. The stable core and SQL/Laravel integration retain their existing contracts.
 
 ## Installation
 
-```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.0.0
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.0.0
+```sh
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.1.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.1.0
 ```
 
-The core requires Go 1.23+. The native adapter requires Go 1.27 and pins
-`go.laravel.com v0.2.0`. The root and native module tags identify the same
-verified commit.
+The optional MongoDB adapter is independently versioned as v0.1.0-beta.1:
 
-## Verification gate
+```sh
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states/mongostore@v0.1.0-beta.1
+```
 
-This release is created only after the CI jobs succeed for core tests/race/vet,
-actual SQLite/PostgreSQL 17/MySQL 8.4 contracts, native Laravel tests and examples,
-and vulnerability analysis. The contract suite includes both 100-request
-concurrency scenarios, ABA, callback/savepoint rollback, idempotent replays,
-authorization, tenant/binding isolation and uncertain-commit recovery.
+All three tags point to the same verified commit. The MongoDB adapter remains beta and requires MongoDB replica-set transactions; it does not offer nested savepoints or automatic handler retries. It includes CAS, history, receipts and a durable at-least-once outbox. Core and SQL users do not need the MongoDB driver.
 
-Read the guarantees and migration guides before replacing an existing status
-field. Database writes outside the executor must coordinate their row version
-or locks. External effects use the outbox; delivery is at least once and
-consumers must deduplicate. MongoDB and workflow/saga engines are outside v1.
+Release gates include core Go compatibility, race tests, vet, SQLite/PostgreSQL/MySQL, native Laravel integration, MongoDB 7/8 replica-set tests and vulnerability checks. This release is not an independent security audit or financial production certification.

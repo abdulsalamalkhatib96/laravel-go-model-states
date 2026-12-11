@@ -32,13 +32,13 @@
 النواة وSQL Adapters تحتاج Go 1.23 أو أحدث:
 
 ```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.0.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.1.0
 ```
 
 التكامل الأصلي يحتاج Go 1.27، ومثبت على `go.laravel.com v0.2.0`:
 
 ```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.0.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.1.0
 ```
 
 ## تجربة مباشرة
@@ -104,8 +104,8 @@ go run ./examples/outbox
 ## التوافق والاختبارات
 
 يتضمن CI اختبارات النواة على Go 1.23 و1.26 و1.27، واختبارات فعلية لـSQLite
-وPostgreSQL 17 وMySQL 8.4، وتكامل Laravel Go v0.2.0. نشر الوسمين `v1.0.0`
-و`laravel/v1.0.0` مشروط بنجاح الفحوص كاملة.
+وPostgreSQL 17 وMySQL 8.4، وتكامل Laravel Go v0.2.0. نشر الوسمين `v1.1.0`
+و`laravel/v1.1.0` مشروط بنجاح الفحوص كاملة.
 
 تشمل السيناريوهات 100 محاولة متعارضة، و100 محاولة بالمفتاح نفسه، وABA،
 وفشل Handler وHistory وOutbox، وتراجع المعاملة الخارجية، وفشل Listener،
@@ -123,5 +123,4 @@ go run ./examples/outbox
 - [تغطية الخطة](docs/plan-coverage.md).
 - [الخطة الأصلية المرفقة](docs/specification-ar.md).
 
-MongoDB، Hierarchical Statecharts، Saga Engine، Workflow Scheduler والواجهة
-الإدارية خارج نطاق v1 وفق الخطة الأصلية. الترخيص MIT.
+يتوفر MongoDB Adapter بإصدار Beta مستقل، مع عدم دعم Savepoints. راجع [دليل MongoDB](docs/mongodb.md). تبقى Hierarchical Statecharts وSaga Engine وWorkflow Scheduler والواجهة الإدارية خارج النطاق. الترخيص MIT.

@@ -33,13 +33,19 @@ sagas, hierarchical statecharts and an administration dashboard are outside the 
 Core and SQL adapters (Go **1.23+**, no third-party module dependencies):
 
 ```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.0.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.1.0
 ```
 
 Native integration (Go **1.27+**, pinned to **go.laravel.com v0.2.0**):
 
 ```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.0.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.1.0
+```
+
+For MongoDB (independent beta adapter):
+
+```sh
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states/mongostore@v0.1.0-beta.1
 ```
 
 The Laravel adapter is a separate Go module. Plain Go applications do not

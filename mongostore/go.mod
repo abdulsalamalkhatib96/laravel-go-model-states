@@ -3,7 +3,7 @@ module github.com/abdulsalamalkhatib96/laravel-go-model-states/mongostore
 go 1.27.0
 
 require (
-	github.com/abdulsalamalkhatib96/laravel-go-model-states v1.0.0
+	github.com/abdulsalamalkhatib96/laravel-go-model-states v1.1.0
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 )
 

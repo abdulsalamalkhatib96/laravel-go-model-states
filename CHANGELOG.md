@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Typed ActionsFrom graph API and transition ID UTF-8 validation with rollback tests.
+- Patched Go CI toolchain and security dependencies.
+- Optional separately versioned MongoDB adapter v0.1.0-beta.1 with replica-set transactions, CAS, scoped history, receipts and outbox.
+
 ## 1.0.0
 
 Initial implementation of the approved model-state v1 specification.

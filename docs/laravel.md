@@ -6,7 +6,7 @@ It is compiled against **`go.laravel.com v0.2.0`**, using **Go 1.27.4**. Laravel
 0.x APIs may change; other framework versions are not implicitly certified.
 
 ```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.0.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.1.0
 ```
 
 The module's import alias used below is `statelaravel`; its declared package
@@ -274,5 +274,5 @@ test.
 
 The source checkout's nested `replace => ..` is only a development setting;
 Go ignores dependency modules' replacement directives. Releases publish both
-`v1.0.0` and `laravel/v1.0.0` so the native module resolves the matching root
+`v1.1.0` and `laravel/v1.1.0` so the native module resolves the matching root
 module when installed by another application.

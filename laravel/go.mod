@@ -3,7 +3,7 @@ module github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel
 go 1.27.0
 
 require (
-	github.com/abdulsalamalkhatib96/laravel-go-model-states v1.0.0
+	github.com/abdulsalamalkhatib96/laravel-go-model-states v1.1.0
 	go.laravel.com v0.2.0
 )
 
