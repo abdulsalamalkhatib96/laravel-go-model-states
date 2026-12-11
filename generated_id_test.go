@@ -12,9 +12,9 @@ func TestInvalidGeneratedTransitionIDRollsBack(t *testing.T) {
 	for _, id := range []string{"", string([]byte{0xff})} {
 		s := seed(t)
 		r := newRuntime(t, s, states.RuntimeOptions{
-			History: true,
+			History:     true,
 			Idempotency: true,
-			NewID: func() (string, error) { return id, nil },
+			NewID:       func() (string, error) { return id, nil },
 		})
 		c := command(t, r, "approve", states.CommandOptions[paymentState, paymentAction, approveInput]{
 			Handler: func(context.Context, states.Work[paymentState, paymentAction, approveInput]) (states.Changes, error) {

@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        go: ['1.23.x', '1.26.x', '1.27.x']
+        go: ['1.23.x', '1.26.12', '1.27.5']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
@@ -37,7 +37,7 @@ jobs:
           go run ./examples/orders
           go run ./examples/withdrawals
       - name: Fuzz parser
-        if: matrix.go == '1.27.x'
+        if: matrix.go == '1.27.5'
         run: go test -run='^$' -fuzz=FuzzParseState -fuzztime=5s .
 
   databases:
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.x'
+          go-version: '1.27.5'
           cache-dependency-path: integration/go.sum
       - name: Real database acceptance contracts
         working-directory: integration
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.x'
+          go-version: '1.27.5'
           cache-dependency-path: laravel/go.sum
       - name: Native framework and example
         working-directory: laravel
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
-          go-version: '1.27.x'
+          go-version: '1.27.5'
           cache-dependency-path: |
             laravel/go.sum
             integration/go.sum
