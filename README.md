@@ -1,5 +1,8 @@
 # Laravel Go Model States
 
+> **Compatibility on main** — The Laravel integration now targets `go.laravel.com v0.3.0`. Use Go 1.27.5 or a newer patched toolchain for verification. The versioned installation instructions below refer to the previous tag on Laravel Go v0.2.0. Pin a reviewed commit to use the new baseline.
+
+
 [![CI](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml)
 
 Typed model lifecycles with transactional persistence, version conflicts,

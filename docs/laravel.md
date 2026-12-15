@@ -2,7 +2,7 @@
 
 The native adapter is a separate Go module so applications using the core state
 machine do not inherit the framework's dependencies or toolchain requirement.
-It is compiled against **`go.laravel.com v0.2.0`**, using **Go 1.27.4**. Laravel's
+It is compiled against **`go.laravel.com v0.3.0`**, using **Go 1.27.5**. Laravel's
 0.x APIs may change; other framework versions are not implicitly certified.
 
 ```bash
