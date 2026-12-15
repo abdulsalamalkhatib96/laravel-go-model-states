@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Test and pin the native adapter on go.laravel.com v0.3.0. No schema changes. Keep the earlier adapter for applications pinned to v0.2.0.
+
 ## 1.1.0
 
 - Typed ActionsFrom graph API and transition ID UTF-8 validation with rollback tests.

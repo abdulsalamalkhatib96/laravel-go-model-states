@@ -1,6 +1,5 @@
 # Laravel Go Model States
 
-> **Compatibility on main** — The Laravel integration now targets `go.laravel.com v0.3.0`. Use Go 1.27.5 or a newer patched toolchain for verification. The versioned installation instructions below refer to the previous tag on Laravel Go v0.2.0. Pin a reviewed commit to use the new baseline.
 
 
 [![CI](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml)
@@ -36,13 +35,13 @@ sagas, hierarchical statecharts and an administration dashboard are outside the 
 Core and SQL adapters (Go **1.23+**, no third-party module dependencies):
 
 ```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.1.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states@v1.2.0
 ```
 
-Native integration (Go **1.27+**, pinned to **go.laravel.com v0.2.0**):
+Native integration (Go **1.27+**, pinned to **go.laravel.com v0.3.0**):
 
 ```bash
-go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.1.0
+go get github.com/abdulsalamalkhatib96/laravel-go-model-states/laravel@v1.2.0
 ```
 
 For MongoDB (independent beta adapter):
@@ -148,7 +147,7 @@ nil: the transition was saved. Durable follow-up belongs in the outbox.
 | Component | Compatibility contract |
 | --- | --- |
 | Core, graph, memory, SQL builder | Go 1.23+; CI covers 1.23, 1.26 and 1.27 |
-| Laravel integration | Go 1.27+, **go.laravel.com v0.2.0** |
+| Laravel integration | Go 1.27+, **go.laravel.com v0.3.0** |
 | SQLite integration | Real SQLite through `mattn/go-sqlite3 v1.14.53` |
 | PostgreSQL integration | PostgreSQL 17 through `pgx/v5 v5.13.0` |
 | MySQL integration | MySQL 8.4/InnoDB through `go-sql-driver/mysql v1.11.0` |
