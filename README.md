@@ -1,8 +1,14 @@
-# Laravel Go Model States
+# ![Laravel Go Model States • Transactional state changes](https://raw.githubusercontent.com/abdulsalamalkhatib96/abdulsalamalkhatib96/main/banners/model-states.png)
 
+[![Tagged v1.2.0](https://img.shields.io/badge/tag-v1.2.0-096879?style=flat-square)](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/tree/v1.2.0)
+[![CI on main](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-14324c?style=flat-square)](LICENSE)
 
+[Example](#run-a-complete-example) · [All 14 packages](https://github.com/abdulsalamalkhatib96/abdulsalamalkhatib96/blob/main/PACKAGES.md) · [Releases](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/releases) · [Issues](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/issues)
 
-[![CI](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml/badge.svg)](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/actions/workflows/ci.yml)
+| Tagged version | Go module | Laravel Go target | Status |
+| --- | --- | --- | --- |
+| [v1.2.0](https://github.com/abdulsalamalkhatib96/laravel-go-model-states/tree/v1.2.0) | 1.23.0+ | v0.3.0 · separate module | Stable core · native adapter · MongoDB beta |
 
 Typed model lifecycles with transactional persistence, version conflicts,
 authorized idempotent retries, audit history, and durable outbox integration.
